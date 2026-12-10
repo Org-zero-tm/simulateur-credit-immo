@@ -1,7 +1,13 @@
 # Simulateur de crédit immobilier
 
-Demonstration repository: a French mortgage web application for a fictional bank. All data is fictional.
+# Simulateur de crédit immobilier
 
-The platform team set the guardrails of this repository once (ruleset on `main`, CI, code scanning, secret scanning
-with push protection, Dependabot, a `production` environment deployed to Azure with OpenID Connect, build provenance
-attestations). The product itself is built by agents from a single idea.
+A static French mortgage calculator for a fictional bank. All data is fictional.
+
+## Development
+
+- `npm install` installs the development dependencies.
+- `npm run dev` starts the local development server.
+- `npm test` runs the Vitest suite.
+- `npm run lint` checks the source with ESLint.
+- `npm run build` type-checks the project and builds the site into `dist/`.
