@@ -96,3 +96,40 @@ dd {
 .warning h3 {
   margin: 0;
 }
+
+#schedule details {
+  margin: 1rem 0;
+}
+
+#schedule summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.5rem 0;
+}
+
+#schedule summary:focus-visible, .schedule-table-wrapper:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+
+.schedule-table-wrapper {
+  overflow-x: auto;
+}
+
+#schedule table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+#schedule caption {
+  font-weight: 700;
+  text-align: left;
+  padding: 0.5rem 0;
+}
+
+#schedule th, #schedule td {
+  border: 1px solid #64748b;
+  padding: 0.5rem;
+  text-align: left;
+  white-space: nowrap;
+}
