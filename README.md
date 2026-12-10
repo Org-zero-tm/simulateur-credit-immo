@@ -11,3 +11,8 @@ A static French mortgage calculator for a fictional bank. All data is fictional.
 - `npm test` runs the Vitest suite.
 - `npm run lint` checks the source with ESLint.
 - `npm run build` type-checks the project and builds the site into `dist/`.
+
+The `#schedule` container emits a bubbling `loan-schedule-change` custom event
+after a successful calculation. Its `detail` is the `LoanScheduleEntry[]` from
+`computeLoan`; it is `null` when the current results are cleared after an edit.
+The container is reserved for displaying the schedule.
