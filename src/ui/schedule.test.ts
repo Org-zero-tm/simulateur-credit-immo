@@ -15,7 +15,8 @@ describe('amortization schedule', () => {
       month: index + 1,
       payment: 1000.01,
       interest: 0.1,
-      principal: 999.91,
+      insurance: 0.1,
+      principal: 999.81,
       remainingBalance: 24000.09 - index * 100,
     }));
 
@@ -32,6 +33,7 @@ describe('amortization schedule', () => {
       ['Mois', 'col'],
       ['Mensualité', 'col'],
       ['Intérêts', 'col'],
+      ['Assurance', 'col'],
       ['Capital remboursé', 'col'],
       ['Capital restant dû', 'col'],
     ]);
@@ -39,10 +41,10 @@ describe('amortization schedule', () => {
     const firstRow = tables[0].querySelector<HTMLTableRowElement>('tbody tr')!;
     expect(firstRow.querySelector('th')?.scope).toBe('row');
     expect(Array.from(firstRow.cells, (cell) => cell.textContent)).toEqual([
-      '1', '1 000,01 €', '0,10 €', '999,91 €', '24 000,09 €',
+      '1', '1 000,01 €', '0,10 €', '0,10 €', '999,81 €', '24 000,09 €',
     ]);
     expect(Array.from(tables[0].querySelector<HTMLTableRowElement>('tfoot tr')!.cells, (cell) => cell.textContent)).toEqual([
-      'Total annuel', '12 000,12 €', '1,20 €', '11 998,92 €', '22 900,09 €',
+      'Total annuel', '12 000,12 €', '1,20 €', '1,20 €', '11 997,72 €', '22 900,09 €',
     ]);
     expect(tables[2].querySelector('tbody th')?.textContent).toBe('25');
     expect(tables[0].closest('[role="region"]')?.getAttribute('tabindex')).toBe('0');
@@ -51,7 +53,7 @@ describe('amortization schedule', () => {
   it('replaces prior schedules and clears them for null or empty entries', () => {
     const container = document.createElement('div');
     attachSchedule(container);
-    const entry = { month: 1, payment: 10, interest: 0, principal: 10, remainingBalance: 0 };
+    const entry = { month: 1, payment: 10, interest: 0, insurance: 0, principal: 10, remainingBalance: 0 };
     publish(container, [entry, { ...entry, month: 2 }]);
     publish(container, [entry]);
     expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
@@ -67,7 +69,7 @@ describe('amortization schedule', () => {
     renderApp(root);
     for (const [name, value] of Object.entries({
       price: '240000', downPayment: '40000', monthlyIncome: '5000',
-      years: '20', annualRatePercent: '0',
+      years: '20', annualRatePercent: '0', annualInsuranceRatePercent: '0.3',
     })) {
       root.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value = value;
     }
@@ -75,6 +77,8 @@ describe('amortization schedule', () => {
     const schedule = root.querySelector('#schedule')!;
     expect(schedule.querySelectorAll('details')).toHaveLength(20);
     expect(schedule.querySelectorAll('tbody tr')).toHaveLength(240);
+    expect(schedule.querySelector<HTMLTableRowElement>('tbody tr')!.cells[3].textContent).toBe('50,00 €');
+    expect(schedule.querySelector<HTMLTableRowElement>('tfoot tr')!.cells[3].textContent).toBe('600,00 €');
     root.querySelector<HTMLInputElement>('[name="price"]')!.dispatchEvent(new Event('input'));
     expect(schedule.childElementCount).toBe(0);
   });

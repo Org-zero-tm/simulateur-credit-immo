@@ -9,7 +9,7 @@ function appendCell(row: HTMLTableRowElement, value: string, header = false): vo
   row.append(cell);
 }
 
-function sum(entries: LoanScheduleEntry[], field: 'payment' | 'interest' | 'principal'): number {
+function sum(entries: LoanScheduleEntry[], field: 'payment' | 'interest' | 'insurance' | 'principal'): number {
   return entries.reduce((cents, entry) => cents + Math.round(entry[field] * 100), 0) / 100;
 }
 
@@ -36,7 +36,7 @@ function renderSchedule(container: HTMLElement, entries: LoanScheduleEntry[]): v
     caption.textContent = `Tableau d’amortissement — année ${year}`;
     const head = document.createElement('thead');
     const headerRow = document.createElement('tr');
-    for (const label of ['Mois', 'Mensualité', 'Intérêts', 'Capital remboursé', 'Capital restant dû']) {
+    for (const label of ['Mois', 'Mensualité', 'Intérêts', 'Assurance', 'Capital remboursé', 'Capital restant dû']) {
       const cell = document.createElement('th');
       cell.scope = 'col';
       cell.textContent = label;
@@ -47,7 +47,7 @@ function renderSchedule(container: HTMLElement, entries: LoanScheduleEntry[]): v
     for (const entry of yearEntries) {
       const row = document.createElement('tr');
       appendCell(row, String(entry.month), true);
-      for (const amount of [entry.payment, entry.interest, entry.principal, entry.remainingBalance]) {
+      for (const amount of [entry.payment, entry.interest, entry.insurance, entry.principal, entry.remainingBalance]) {
         appendCell(row, euros.format(amount));
       }
       body.append(row);
@@ -56,7 +56,7 @@ function renderSchedule(container: HTMLElement, entries: LoanScheduleEntry[]): v
     const foot = document.createElement('tfoot');
     const total = document.createElement('tr');
     appendCell(total, 'Total annuel', true);
-    for (const field of ['payment', 'interest', 'principal'] as const) {
+    for (const field of ['payment', 'interest', 'insurance', 'principal'] as const) {
       appendCell(total, euros.format(sum(yearEntries, field)));
     }
     appendCell(total, euros.format(yearEntries[yearEntries.length - 1].remainingBalance));

@@ -16,5 +16,5 @@ The `#schedule` container emits a bubbling `loan-schedule-change` custom event
 after a successful calculation. Its `detail` is the `LoanScheduleEntry[]` from
 `computeLoan`; it is `null` when the current results are cleared after an edit.
 The container is reserved for displaying the schedule.
-The schedule is grouped into collapsible years, with annual payment, interest
-and principal totals and the remaining balance at the end of each year.
+The schedule is grouped into collapsible years, with annual payment, interest,
+insurance and principal totals and the remaining balance at the end of each year.
