@@ -4,6 +4,10 @@ export interface Simulation {
   loan: LoanCalculation;
   monthlyIncome: number;
   years: number;
+  price: number;
+  downPayment: number;
+  annualRatePercent: number;
+  annualInsuranceRatePercent: number;
 }
 
 type FieldName =
@@ -110,13 +114,15 @@ export function createSimulationForm(
     const downPayment = inputs.get('downPayment')!.valueAsNumber;
     const years = inputs.get('years')!.valueAsNumber;
     const monthlyIncome = inputs.get('monthlyIncome')!.valueAsNumber;
+    const annualRatePercent = inputs.get('annualRatePercent')!.valueAsNumber;
+    const annualInsuranceRatePercent =
+      inputs.get('annualInsuranceRatePercent')!.valueAsNumber;
     const result = computeLoan({
       price,
       downPayment,
       years,
-      annualRatePercent: inputs.get('annualRatePercent')!.valueAsNumber,
-      annualInsuranceRatePercent:
-        inputs.get('annualInsuranceRatePercent')!.valueAsNumber,
+      annualRatePercent,
+      annualInsuranceRatePercent,
     });
 
     if (!result.ok) {
@@ -127,7 +133,15 @@ export function createSimulationForm(
       input.focus();
       return;
     }
-    onSimulation({ loan: result.value, monthlyIncome, years });
+    onSimulation({
+      loan: result.value,
+      monthlyIncome,
+      years,
+      price,
+      downPayment,
+      annualRatePercent,
+      annualInsuranceRatePercent,
+    });
   });
 
   return form;

@@ -1,5 +1,6 @@
 import { createSimulationForm } from './ui/form';
 import { renderResults } from './ui/results';
+import { renderComparison } from './ui/comparison';
 import type { LoanScheduleEntry } from './domain/loan';
 
 export function renderApp(root: HTMLElement): void {
@@ -17,6 +18,9 @@ export function renderApp(root: HTMLElement): void {
   results.setAttribute('aria-live', 'polite');
   results.setAttribute('aria-atomic', 'true');
 
+  const comparison = document.createElement('section');
+  comparison.id = 'comparison';
+
   const schedule = document.createElement('div');
   schedule.id = 'schedule';
   const publishSchedule = (entries: LoanScheduleEntry[] | null): void => {
@@ -29,16 +33,18 @@ export function renderApp(root: HTMLElement): void {
   const clearResults = (): void => {
     if (hasResults) {
       results.replaceChildren();
+      comparison.replaceChildren();
       hasResults = false;
       publishSchedule(null);
     }
   };
   const form = createSimulationForm((simulation) => {
     renderResults(results, simulation);
+    renderComparison(comparison, simulation);
     hasResults = true;
     publishSchedule(simulation.loan.schedule);
   }, clearResults);
 
-  section.append(heading, description, form, results, schedule);
+  section.append(heading, description, form, results, comparison, schedule);
   root.replaceChildren(section);
 }
