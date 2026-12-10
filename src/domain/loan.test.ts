@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { computeLoan } from './loan';
+
+describe('computeLoan', () => {
+  it('calculates the payment and amortization for a standard loan', () => {
+    const result = computeLoan({
+      price: 250_000,
+      downPayment: 50_000,
+      annualRatePercent: 3.6,
+      years: 20,
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.borrowedAmount).toBe(200_000);
+    expect(result.value.monthlyPayment).toBe(1_170.22);
+    expect(result.value.schedule).toHaveLength(240);
+    expect(result.value.schedule[0]).toEqual({
+      month: 1,
+      payment: 1_170.22,
+      interest: 600,
+      principal: 570.22,
+      remainingBalance: 199_429.78,
+    });
+    expect(result.value.schedule.at(-1)?.remainingBalance).toBe(0);
+    expect(result.value.totalPaid).toBeCloseTo(
+      result.value.schedule.reduce((sum, entry) => sum + entry.payment, 0),
+      2,
+    );
+    expect(result.value.totalInterest).toBeCloseTo(
+      result.value.schedule.reduce((sum, entry) => sum + entry.interest, 0),
+      2,
+    );
+    expect(result.value.totalInterest).toBeCloseTo(
+      result.value.totalPaid - result.value.borrowedAmount,
+      2,
+    );
+    expect(
+      result.value.schedule.every((entry) =>
+        [entry.payment, entry.interest, entry.principal, entry.remainingBalance]
+          .every(
+            (amount) =>
+              Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-8,
+          ),
+      ),
+    ).toBe(true);
+  });
+
+  it('supports a zero-percent loan', () => {
+    const result = computeLoan({
+      price: 12_000,
+      downPayment: 0,
+      annualRatePercent: 0,
+      years: 1,
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.monthlyPayment).toBe(1_000);
+    expect(result.value.totalPaid).toBe(12_000);
+    expect(result.value.totalInterest).toBe(0);
+    expect(result.value.schedule).toHaveLength(12);
+    expect(result.value.schedule.at(-1)?.remainingBalance).toBe(0);
+  });
+
+  it('adjusts the final payment to clear a cent-rounded balance', () => {
+    const result = computeLoan({
+      price: 1_000,
+      downPayment: 0,
+      annualRatePercent: 4.25,
+      years: 3,
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const lastPayment = result.value.schedule.at(-1);
+    expect(lastPayment?.remainingBalance).toBe(0);
+    expect(lastPayment?.payment).not.toBe(result.value.monthlyPayment);
+  });
+
+  it.each([
+    [{ price: 0, downPayment: 0, annualRatePercent: 3, years: 10 }, 'invalid-price'],
+    [{ price: Number.NaN, downPayment: 0, annualRatePercent: 3, years: 10 }, 'invalid-price'],
+    [{ price: 1_000, downPayment: -1, annualRatePercent: 3, years: 10 }, 'invalid-down-payment'],
+    [{ price: 1_000, downPayment: 1_000, annualRatePercent: 3, years: 10 }, 'invalid-down-payment'],
+    [{ price: 1_000, downPayment: 0, annualRatePercent: -1, years: 10 }, 'invalid-annual-rate'],
+    [{ price: 1_000, downPayment: 0, annualRatePercent: 101, years: 10 }, 'invalid-annual-rate'],
+    [{ price: 1_000, downPayment: 0, annualRatePercent: 3, years: 0 }, 'invalid-duration'],
+    [{ price: 1_000, downPayment: 0, annualRatePercent: 3, years: 51 }, 'invalid-duration'],
+    [{ price: 1_000, downPayment: 0, annualRatePercent: 3, years: 1.5 }, 'invalid-duration'],
+  ] as const)('returns a typed error for invalid input', (input, code) => {
+    const result = computeLoan(input);
+
+    expect(result).toEqual({ ok: false, error: { code } });
+  });
+});
