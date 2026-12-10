@@ -33,7 +33,7 @@ Set by the platform team. They apply to every contributor of this repository, hu
 - `.github/` (workflows, CODEOWNERS, these instructions) belongs to the platform team: do not modify it. If a change
   is needed there, open an issue labelled `platform`.
 - Deployment: every push to `main` runs `.github/workflows/deploy.yml`. It builds `dist/`, attests the build
-  provenance and deploys it to the `production` environment on Azure App Service with OpenID Connect (no stored secret).
+  provenance and deploys it to the `production` environment on Azure Static Web Apps, signing in to Azure with OpenID Connect (no stored secret).
 
 ## Public repository
 
