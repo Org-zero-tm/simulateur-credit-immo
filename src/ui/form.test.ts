@@ -27,6 +27,7 @@ const valid = {
   monthlyIncome: '5000',
   years: '20',
   annualRatePercent: '0',
+  annualInsuranceRatePercent: '0',
 };
 
 afterEach(() => {
@@ -37,7 +38,10 @@ describe('simulation form', () => {
   it('associates French labels and live error descriptions with every input', () => {
     const root = setup();
     const inputs = root.querySelectorAll('input');
-    expect(inputs).toHaveLength(5);
+    expect(inputs).toHaveLength(6);
+    expect(root.querySelector<HTMLInputElement>('#annualInsuranceRatePercent')?.value).toBe('0');
+    expect(root.querySelector('label[for="annualInsuranceRatePercent"]')?.textContent)
+      .toBe('Taux d’assurance emprunteur (% par an)');
     for (const input of inputs) {
       expect(root.querySelector(`label[for="${input.id}"]`)?.textContent).toBeTruthy();
       expect(root.querySelector(`#${input.getAttribute('aria-describedby')}`)?.getAttribute('aria-live')).toBe('polite');
@@ -64,6 +68,23 @@ describe('simulation form', () => {
     expect(root.querySelector('#downPayment')?.getAttribute('aria-invalid')).toBe('true');
   });
 
+  it('validates the insurance rate bounds and precision with a French message', () => {
+    const root = setup();
+    fill(root, { ...valid, annualInsuranceRatePercent: '5.01' });
+    submit(root);
+    expect(root.querySelector('#annualInsuranceRatePercent')?.getAttribute('aria-invalid'))
+      .toBe('true');
+    expect(root.querySelector('#annualInsuranceRatePercent-error')?.textContent)
+      .toContain('entre 0 et 5 %');
+
+    fill(root, { ...valid, annualInsuranceRatePercent: '0.001' });
+    submit(root);
+    expect(root.querySelector('#annualInsuranceRatePercent')?.getAttribute('aria-invalid'))
+      .toBe('true');
+    expect(root.querySelector('#annualInsuranceRatePercent-error')?.textContent)
+      .toContain('deux décimales');
+  });
+
   it('publishes the computed schedule and clears stale results and schedule on edit', () => {
     const root = setup();
     const listener = vi.fn();
@@ -73,6 +94,7 @@ describe('simulation form', () => {
     const entries = (listener.mock.calls[0][0] as CustomEvent<LoanScheduleEntry[]>).detail;
     expect(entries).toHaveLength(240);
     expect(entries[0].payment).toBe(833.33);
+    expect(entries[0].insurance).toBe(0);
     expect(root.querySelector('#schedule')).not.toBeNull();
     expect(root.textContent).toContain('Résultats de votre simulation');
     fill(root, { monthlyIncome: '4000' });
