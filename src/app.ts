@@ -1,5 +1,6 @@
 import { createSimulationForm } from './ui/form';
 import { renderResults } from './ui/results';
+import { attachSchedule } from './ui/schedule';
 import type { LoanScheduleEntry } from './domain/loan';
 
 export function renderApp(root: HTMLElement): void {
@@ -19,6 +20,7 @@ export function renderApp(root: HTMLElement): void {
 
   const schedule = document.createElement('div');
   schedule.id = 'schedule';
+  attachSchedule(schedule);
   const publishSchedule = (entries: LoanScheduleEntry[] | null): void => {
     schedule.dispatchEvent(new CustomEvent('loan-schedule-change', {
       bubbles: true,
