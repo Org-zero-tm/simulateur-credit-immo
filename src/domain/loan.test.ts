@@ -19,6 +19,7 @@ describe('computeLoan', () => {
     expect(result.value.schedule[0]).toEqual({
       month: 1,
       payment: 1_170.22,
+      insurance: 0,
       interest: 600,
       principal: 570.22,
       remainingBalance: 199_429.78,
@@ -32,13 +33,22 @@ describe('computeLoan', () => {
       result.value.schedule.reduce((sum, entry) => sum + entry.interest, 0),
       2,
     );
-    expect(result.value.totalInterest).toBeCloseTo(
-      result.value.totalPaid - result.value.borrowedAmount,
+    expect(result.value.totalInsurance).toBe(0);
+    expect(result.value.totalPaid).toBeCloseTo(
+      result.value.borrowedAmount +
+        result.value.totalInterest +
+        result.value.totalInsurance,
       2,
     );
     expect(
       result.value.schedule.every((entry) =>
-        [entry.payment, entry.interest, entry.principal, entry.remainingBalance]
+        [
+          entry.payment,
+          entry.insurance,
+          entry.interest,
+          entry.principal,
+          entry.remainingBalance,
+        ]
           .every(
             (amount) =>
               Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-8,
@@ -59,10 +69,57 @@ describe('computeLoan', () => {
     if (!result.ok) return;
 
     expect(result.value.monthlyPayment).toBe(1_000);
+    expect(result.value.monthlyInsurance).toBe(0);
     expect(result.value.totalPaid).toBe(12_000);
     expect(result.value.totalInterest).toBe(0);
+    expect(result.value.totalInsurance).toBe(0);
     expect(result.value.schedule).toHaveLength(12);
     expect(result.value.schedule.at(-1)?.remainingBalance).toBe(0);
+  });
+
+  it('adds rounded constant insurance without changing the amortization', () => {
+    const insured = computeLoan({
+      price: 10_000,
+      downPayment: 0,
+      annualRatePercent: 0,
+      annualInsuranceRatePercent: 0.5,
+      years: 1,
+    });
+    const uninsured = computeLoan({
+      price: 10_000,
+      downPayment: 0,
+      annualRatePercent: 0,
+      years: 1,
+    });
+
+    expect(insured.ok).toBe(true);
+    expect(uninsured.ok).toBe(true);
+    if (!insured.ok || !uninsured.ok) return;
+
+    expect(insured.value.monthlyInsurance).toBe(4.17);
+    expect(insured.value.totalInsurance).toBe(50.04);
+    expect(insured.value.monthlyPayment).toBe(837.5);
+    expect(insured.value.schedule[0].insurance).toBe(4.17);
+    expect(insured.value.schedule[0].payment).toBe(837.5);
+    expect(
+      insured.value.schedule.map(
+        ({ interest, principal, remainingBalance }) => ({
+          interest,
+          principal,
+          remainingBalance,
+        }),
+      ),
+    ).toEqual(
+      uninsured.value.schedule.map(
+        ({ interest, principal, remainingBalance }) => ({
+          interest,
+          principal,
+          remainingBalance,
+        }),
+      ),
+    );
+    expect(insured.value.schedule.at(-1)?.remainingBalance).toBe(0);
+    expect(insured.value.totalPaid).toBe(10_050.04);
   });
 
   it('adjusts the final payment to clear a cent-rounded balance', () => {
@@ -88,6 +145,8 @@ describe('computeLoan', () => {
     [{ price: 1_000, downPayment: 1_000, annualRatePercent: 3, years: 10 }, 'invalid-down-payment'],
     [{ price: 1_000, downPayment: 0, annualRatePercent: -1, years: 10 }, 'invalid-annual-rate'],
     [{ price: 1_000, downPayment: 0, annualRatePercent: 101, years: 10 }, 'invalid-annual-rate'],
+    [{ price: 1_000, downPayment: 0, annualRatePercent: 3, annualInsuranceRatePercent: -0.01, years: 10 }, 'invalid-annual-insurance-rate'],
+    [{ price: 1_000, downPayment: 0, annualRatePercent: 3, annualInsuranceRatePercent: 5.01, years: 10 }, 'invalid-annual-insurance-rate'],
     [{ price: 1_000, downPayment: 0, annualRatePercent: 3, years: 0 }, 'invalid-duration'],
     [{ price: 1_000, downPayment: 0, annualRatePercent: 3, years: 51 }, 'invalid-duration'],
     [{ price: 1_000, downPayment: 0, annualRatePercent: 3, years: 1.5 }, 'invalid-duration'],

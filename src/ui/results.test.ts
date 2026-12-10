@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '../app';
 
-function simulate(income: string, years: string, price = '120000'): HTMLElement {
+function simulate(
+  income: string,
+  years: string,
+  price = '120000',
+  insuranceRate = '0',
+): HTMLElement {
   const root = document.createElement('main');
   renderApp(root);
   const values: Record<string, string> = {
@@ -10,6 +15,7 @@ function simulate(income: string, years: string, price = '120000'): HTMLElement 
     monthlyIncome: income,
     years,
     annualRatePercent: '0',
+    annualInsuranceRatePercent: insuranceRate,
   };
   for (const [name, value] of Object.entries(values)) {
     root.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value = value;
@@ -23,8 +29,29 @@ describe('simulation results', () => {
     const root = simulate('2000', '25');
     const values = Array.from(root.querySelectorAll('dd'), (element) => element.textContent);
     const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
-    expect(values).toEqual([euros.format(400), euros.format(0), '20 %']);
+    expect(values).toEqual([
+      euros.format(400),
+      euros.format(0),
+      euros.format(0),
+      euros.format(0),
+      '20 %',
+    ]);
     expect(root.querySelector('.warning')).toBeNull();
+  });
+
+  it('includes borrower insurance in the payment, total credit cost and debt ratio', () => {
+    const root = simulate('1000', '25', '120000', '0.5');
+    const values = Array.from(root.querySelectorAll('dd'), (element) => element.textContent);
+    const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+
+    expect(values).toEqual([
+      euros.format(450),
+      euros.format(50),
+      euros.format(15_000),
+      euros.format(15_000),
+      '45 %',
+    ]);
+    expect(root.querySelector('.warning')?.textContent).toContain('35 %');
   });
 
   it('announces both HCSF violations in text, and removes obsolete warnings', () => {

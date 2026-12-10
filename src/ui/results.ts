@@ -14,7 +14,12 @@ export function renderResults(container: HTMLElement, simulation: Simulation): v
   const list = document.createElement('dl');
   for (const [label, value] of [
     ['Mensualité', euros.format(loan.monthlyPayment)],
-    ['Coût total du crédit', euros.format(loan.totalInterest)],
+    ['Assurance emprunteur mensuelle', euros.format(loan.monthlyInsurance)],
+    ['Assurance emprunteur totale', euros.format(loan.totalInsurance)],
+    [
+      'Coût total du crédit',
+      euros.format(loan.totalInterest + loan.totalInsurance),
+    ],
     ['Taux d’endettement', percent.format(debtRatio(loan.monthlyPayment, monthlyIncome) / 100)],
   ]) {
     const term = document.createElement('dt');

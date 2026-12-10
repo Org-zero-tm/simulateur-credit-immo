@@ -6,7 +6,13 @@ export interface Simulation {
   years: number;
 }
 
-type FieldName = 'price' | 'downPayment' | 'monthlyIncome' | 'years' | 'annualRatePercent';
+type FieldName =
+  | 'price'
+  | 'downPayment'
+  | 'monthlyIncome'
+  | 'years'
+  | 'annualRatePercent'
+  | 'annualInsuranceRatePercent';
 
 interface FieldDefinition {
   name: FieldName;
@@ -15,6 +21,7 @@ interface FieldDefinition {
   max: string;
   step: string;
   error: string;
+  defaultValue?: string;
 }
 
 const fields: FieldDefinition[] = [
@@ -23,12 +30,14 @@ const fields: FieldDefinition[] = [
   { name: 'monthlyIncome', label: 'Revenu mensuel (€)', min: '0.01', max: '1000000000', step: '0.01', error: 'Saisissez un revenu entre 0,01 € et 1 000 000 000 €, au centime près.' },
   { name: 'years', label: 'Durée du prêt (années)', min: '1', max: '50', step: '1', error: 'Saisissez un nombre entier d’années entre 1 et 50.' },
   { name: 'annualRatePercent', label: 'Taux annuel (%)', min: '0', max: '100', step: '0.01', error: 'Saisissez un taux entre 0 et 100 %, avec deux décimales au maximum.' },
+  { name: 'annualInsuranceRatePercent', label: 'Taux d’assurance emprunteur (% par an)', min: '0', max: '5', step: '0.01', error: 'Saisissez un taux d’assurance entre 0 et 5 %, avec deux décimales au maximum.', defaultValue: '0' },
 ];
 
 const errorFields: Record<LoanInputErrorCode, FieldName> = {
   'invalid-price': 'price',
   'invalid-down-payment': 'downPayment',
   'invalid-annual-rate': 'annualRatePercent',
+  'invalid-annual-insurance-rate': 'annualInsuranceRatePercent',
   'invalid-duration': 'years',
 };
 
@@ -55,6 +64,7 @@ export function createSimulationForm(
     input.min = field.min;
     input.max = field.max;
     input.step = field.step;
+    input.value = field.defaultValue ?? '';
     input.setAttribute('aria-describedby', `${field.name}-error`);
     const error = document.createElement('span');
     error.id = `${field.name}-error`;
@@ -105,6 +115,8 @@ export function createSimulationForm(
       downPayment,
       years,
       annualRatePercent: inputs.get('annualRatePercent')!.valueAsNumber,
+      annualInsuranceRatePercent:
+        inputs.get('annualInsuranceRatePercent')!.valueAsNumber,
     });
 
     if (!result.ok) {
