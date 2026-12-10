@@ -101,11 +101,22 @@ describe('computeLoan', () => {
     expect(insured.value.monthlyPayment).toBe(837.5);
     expect(insured.value.schedule[0].insurance).toBe(4.17);
     expect(insured.value.schedule[0].payment).toBe(837.5);
-    expect(insured.value.schedule[0].principal).toBe(
-      uninsured.value.schedule[0].principal,
-    );
-    expect(insured.value.schedule[0].interest).toBe(
-      uninsured.value.schedule[0].interest,
+    expect(
+      insured.value.schedule.map(
+        ({ interest, principal, remainingBalance }) => ({
+          interest,
+          principal,
+          remainingBalance,
+        }),
+      ),
+    ).toEqual(
+      uninsured.value.schedule.map(
+        ({ interest, principal, remainingBalance }) => ({
+          interest,
+          principal,
+          remainingBalance,
+        }),
+      ),
     );
     expect(insured.value.schedule.at(-1)?.remainingBalance).toBe(0);
     expect(insured.value.totalPaid).toBe(10_050.04);
