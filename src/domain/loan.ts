@@ -94,15 +94,67 @@ function roundHalfUp(amount: number): number {
   return Math.floor(amount + 0.5);
 }
 
-function roundAnnuityHalfUp(amountCents: number): number {
+function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+  let a = left;
+  let b = right;
+
+  while (b !== 0n) {
+    [a, b] = [b, a % b];
+  }
+
+  return a;
+}
+
+function exactAnnuityPaymentCents(
+  amountCents: number,
+  annualRatePercent: number,
+  months: number,
+): number {
+  const principal = BigInt(amountCents);
+  if (annualRatePercent === 0) {
+    return Number(roundRatioHalfUp(principal, BigInt(months)));
+  }
+
+  const { numerator, denominator } = decimalFraction(annualRatePercent);
+  let monthlyRateNumerator = numerator;
+  let monthlyRateDenominator = denominator * 1200n;
+  const divisor = greatestCommonDivisor(
+    monthlyRateNumerator,
+    monthlyRateDenominator,
+  );
+  monthlyRateNumerator /= divisor;
+  monthlyRateDenominator /= divisor;
+
+  const periodCount = BigInt(months);
+  const growthNumerator =
+    (monthlyRateDenominator + monthlyRateNumerator) ** periodCount;
+  const growthDenominator = monthlyRateDenominator ** periodCount;
+  const paymentNumerator =
+    principal * monthlyRateNumerator * growthNumerator;
+  const paymentDenominator =
+    monthlyRateDenominator * (growthNumerator - growthDenominator);
+
+  return Number(roundRatioHalfUp(paymentNumerator, paymentDenominator));
+}
+
+function roundAnnuityPaymentCents(
+  amountCents: number,
+  principalCents: number,
+  annualRatePercent: number,
+  months: number,
+): number {
   const halfCentBoundary = Math.floor(amountCents) + 0.5;
   const roundingUncertainty =
     Number.EPSILON * Math.max(1, Math.abs(amountCents)) * 4;
-  const roundedInput =
-    Math.abs(amountCents - halfCentBoundary) <= roundingUncertainty
-      ? halfCentBoundary
-      : amountCents;
-  return roundHalfUp(roundedInput);
+  if (Math.abs(amountCents - halfCentBoundary) <= roundingUncertainty) {
+    return exactAnnuityPaymentCents(
+      principalCents,
+      annualRatePercent,
+      months,
+    );
+  }
+
+  return roundHalfUp(amountCents);
 }
 
 function toAmount(cents: number): number {
@@ -171,8 +223,11 @@ export function computeLoan(input: LoanInput): LoanCalculationResult {
         -Math.expm1(-months * Math.log1p(monthlyRate));
   const baseMonthlyPaymentCents = Math.max(
     1,
-    roundAnnuityHalfUp(
+    roundAnnuityPaymentCents(
       Math.max(calculatedPaymentCents, zeroRatePaymentCents),
+      borrowedAmountCents,
+      input.annualRatePercent,
+      months,
     ),
   );
   const monthlyPaymentCents =

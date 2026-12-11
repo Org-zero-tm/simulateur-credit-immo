@@ -124,6 +124,20 @@ describe('computeLoan', () => {
     expect(result.value.schedule[0].payment).toBe(0.42);
   });
 
+  it('does not round a genuine below-half annuity value up', () => {
+    const result = computeLoan({
+      price: 999_998_378.96,
+      downPayment: 0,
+      annualRatePercent: 3.6,
+      years: 1,
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.monthlyPayment).toBe(84_967_119.52);
+  });
+
   it('rounds half-cent interest and insurance amounts half up', () => {
     const interest = computeLoan({
       price: 200_015,
