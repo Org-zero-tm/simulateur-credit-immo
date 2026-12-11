@@ -18,3 +18,5 @@ after a successful calculation. Its `detail` is the `LoanScheduleEntry[]` from
 The container is reserved for displaying the schedule.
 The schedule is grouped into collapsible years, with annual payment, interest,
 insurance and principal totals and the remaining balance at the end of each year.
+After a successful simulation, a comparison shows the payment, total credit cost
+and debt ratio for 15, 20 and 25 years using the same inputs.
