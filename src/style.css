@@ -107,29 +107,35 @@ dd {
   padding: 0.5rem 0;
 }
 
-#schedule summary:focus-visible, .schedule-table-wrapper:focus-visible {
+#schedule summary:focus-visible, .schedule-table-wrapper:focus-visible,
+.comparison-table-wrapper:focus-visible {
   outline: 3px solid #1d4ed8;
   outline-offset: 3px;
 }
 
-.schedule-table-wrapper {
+.schedule-table-wrapper, .comparison-table-wrapper {
   overflow-x: auto;
 }
 
-#schedule table {
+#schedule table, #comparison table {
   border-collapse: collapse;
   width: 100%;
 }
 
-#schedule caption {
+#schedule caption, #comparison caption {
   font-weight: 700;
   text-align: left;
   padding: 0.5rem 0;
 }
 
-#schedule th, #schedule td {
+#schedule th, #schedule td, #comparison th, #comparison td {
   border: 1px solid #64748b;
   padding: 0.5rem;
   text-align: left;
   white-space: nowrap;
+}
+
+#comparison td {
+  white-space: normal;
+  min-width: 8rem;
 }
