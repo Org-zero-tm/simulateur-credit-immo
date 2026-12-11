@@ -5,6 +5,13 @@ export function debtRatio(
   monthlyPayment: number,
   monthlyIncome: number,
 ): number {
+  return Math.round(unroundedDebtRatio(monthlyPayment, monthlyIncome) * 100) / 100;
+}
+
+function unroundedDebtRatio(
+  monthlyPayment: number,
+  monthlyIncome: number,
+): number {
   if (!Number.isFinite(monthlyIncome) || monthlyIncome <= 0) {
     throw new RangeError('Le revenu mensuel doit être supérieur à zéro.');
   }
@@ -12,7 +19,7 @@ export function debtRatio(
     throw new RangeError('La mensualité doit être un nombre positif ou nul.');
   }
 
-  return Math.round((monthlyPayment / monthlyIncome) * 10_000) / 100;
+  return (monthlyPayment / monthlyIncome) * 100;
 }
 
 export function checkHcsf(
@@ -26,7 +33,7 @@ export function checkHcsf(
 
   const violations: string[] = [];
 
-  if (debtRatio(monthlyPayment, monthlyIncome) > MAX_DEBT_RATIO) {
+  if (unroundedDebtRatio(monthlyPayment, monthlyIncome) > MAX_DEBT_RATIO) {
     violations.push('Le taux d’endettement dépasse 35 %.');
   }
   if (durationYears > MAX_DURATION_YEARS) {

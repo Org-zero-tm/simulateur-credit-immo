@@ -17,6 +17,13 @@ describe('checkHcsf', () => {
     expect(checkHcsf(350, 1_000, 25)).toEqual([]);
   });
 
+  it('reports a debt ratio just above 35% even when rounded to 35%', () => {
+    expect(debtRatio(350.01, 1_000)).toBe(35);
+    expect(checkHcsf(350.01, 1_000, 25)).toEqual([
+      'Le taux d’endettement dépasse 35 %.',
+    ]);
+  });
+
   it('reports a debt ratio above 35%', () => {
     expect(checkHcsf(350.1, 1_000, 25)).toEqual([
       'Le taux d’endettement dépasse 35 %.',
