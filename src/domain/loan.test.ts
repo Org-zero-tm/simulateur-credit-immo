@@ -95,6 +95,20 @@ describe('computeLoan', () => {
     );
   });
 
+  it('rounds a near-zero rate at an annuity half-cent boundary', () => {
+    const result = computeLoan({
+      price: 120.06,
+      downPayment: 0,
+      annualRatePercent: 1e-16,
+      years: 1,
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.monthlyPayment).toBe(10.01);
+  });
+
   it('rounds half-cent interest and insurance amounts half up', () => {
     const interest = computeLoan({
       price: 200_015,

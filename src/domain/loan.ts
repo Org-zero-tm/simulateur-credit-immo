@@ -152,14 +152,15 @@ export function computeLoan(input: LoanInput): LoanCalculationResult {
     borrowedAmountCents,
     annualInsuranceRatePercent,
   );
+  const zeroRatePaymentCents = borrowedAmountCents / months;
   const calculatedPaymentCents =
     monthlyRate === 0
-      ? borrowedAmountCents / months
+      ? zeroRatePaymentCents
       : (borrowedAmountCents * monthlyRate) /
         -Math.expm1(-months * Math.log1p(monthlyRate));
   const baseMonthlyPaymentCents = Math.max(
     1,
-    roundHalfUp(calculatedPaymentCents),
+    roundHalfUp(Math.max(calculatedPaymentCents, zeroRatePaymentCents)),
   );
   const monthlyPaymentCents =
     baseMonthlyPaymentCents + monthlyInsuranceCents;
