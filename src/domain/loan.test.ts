@@ -109,6 +109,21 @@ describe('computeLoan', () => {
     expect(result.value.monthlyPayment).toBe(10.01);
   });
 
+  it('keeps the rounded annuity payment consistent with the schedule', () => {
+    const result = computeLoan({
+      price: 5,
+      downPayment: 0,
+      annualRatePercent: 99.6,
+      years: 50,
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.monthlyPayment).toBe(0.42);
+    expect(result.value.schedule[0].payment).toBe(0.42);
+  });
+
   it('rounds half-cent interest and insurance amounts half up', () => {
     const interest = computeLoan({
       price: 200_015,

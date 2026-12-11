@@ -94,6 +94,17 @@ function roundHalfUp(amount: number): number {
   return Math.floor(amount + 0.5);
 }
 
+function roundAnnuityHalfUp(amountCents: number): number {
+  const halfCentBoundary = Math.floor(amountCents) + 0.5;
+  const roundingUncertainty =
+    Number.EPSILON * Math.max(1, Math.abs(amountCents)) * 4;
+  const roundedInput =
+    Math.abs(amountCents - halfCentBoundary) <= roundingUncertainty
+      ? halfCentBoundary
+      : amountCents;
+  return roundHalfUp(roundedInput);
+}
+
 function toAmount(cents: number): number {
   return cents / 100;
 }
@@ -160,7 +171,9 @@ export function computeLoan(input: LoanInput): LoanCalculationResult {
         -Math.expm1(-months * Math.log1p(monthlyRate));
   const baseMonthlyPaymentCents = Math.max(
     1,
-    roundHalfUp(Math.max(calculatedPaymentCents, zeroRatePaymentCents)),
+    roundAnnuityHalfUp(
+      Math.max(calculatedPaymentCents, zeroRatePaymentCents),
+    ),
   );
   const monthlyPaymentCents =
     baseMonthlyPaymentCents + monthlyInsuranceCents;
